@@ -129,6 +129,7 @@ export default function ServicePage({ id } = {}) {
               blocks={blocks}
               bodyHtml={bodyHtml}
               onImagesExtracted={handleImagesExtracted}
+              postId={post.id}
             />
           </div>
 

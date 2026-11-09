@@ -50,7 +50,7 @@ export default function Layout({ children, title, description }) {
       </Helmet>
      
       {/* Передаем загруженные данные в Header */}
-      <Header post={headerData} />
+      <Header post={headerData} postId={headerData?.id || DEFAULT_HEADER_ID} />
 
       {/* ТЕЛО СТРАНИЦЫ (то, что в children) */}
       <main className="flex-grow">

@@ -1,4 +1,8 @@
-export default function ContentBlocks({ blocks }) {
+// Προϊόντα όπου το βίντεο ΔΕΝ εμφανίζεται στο σώμα
+// (π.χ. υπάρχει ήδη στο sidebar και θα διπλασιαζόταν)
+const HIDE_BODY_VIDEO_IDS = [26955];
+
+export default function ContentBlocks({ blocks, postId }) {
   if (!blocks || blocks.length === 0) return null;
 
   const processedBlocks = [];
@@ -40,7 +44,7 @@ export default function ContentBlocks({ blocks }) {
           case 'heading':
             return renderHeading(block, index);
           case 'text':
-            return renderText(block, index);
+            return renderText(block, index, postId);
           case 'list':
             return renderList(block, index);
           default:
@@ -72,10 +76,10 @@ function renderHeading(block, index) {
   );
 }
 
-function renderText(block, index) {
+function renderText(block, index, postId) {
   if (!block.html) return null;
 
-  const cleanHtml = cleanBodyHtml(block.html);
+  const cleanHtml = cleanBodyHtml(block.html, postId);
   if (!cleanHtml) return null;
 
   return (
@@ -87,15 +91,14 @@ function renderText(block, index) {
   );
 }
 
+const YT_REGEX =
+  /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})(?:[?&](?:t|start|end|list|feature)=[^&\s<"']*)*/g;
+
 // 👇 Хелпер: заменяет голые YouTube-ссылки на iframe
 function embedYouTubeLinks(html) {
   const normalized = html.replace(/&amp;/g, '&');
 
-  // 👇 Регекс теперь захватывает и хвост с таймкодом: &t=13s, &start=13, ?t=13s и т.д.
-  const ytRegex =
-    /(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/watch\?v=|youtu\.be\/|youtube\.com\/embed\/)([a-zA-Z0-9_-]{11})(?:[?&](?:t|start|end|list|feature)=[^&\s<"']*)*/g;
-
-  return normalized.replace(ytRegex, (match, videoId, offset, fullString) => {
+  return normalized.replace(YT_REGEX, (match, videoId, offset, fullString) => {
     const before = fullString.slice(Math.max(0, offset - 30), offset);
     if (/<a[^>]*href=["'][^"']*$/.test(before)) {
       return match;
@@ -116,7 +119,7 @@ function embedYouTubeLinks(html) {
 }
 
 // 👇 Хелпер: чистка bodyHtml — вырезаем PDF-ссылки, превращаем YouTube в iframe
-export function cleanBodyHtml(html) {
+export function cleanBodyHtml(html, postId) {
   if (!html) return '';
 
   let cleanHtml = html.replace(/&amp;/g, '&');
@@ -127,7 +130,13 @@ export function cleanBodyHtml(html) {
   const youtubeLinkRegex = /<a[^>]*href="[^"]*youtube\.com\/watch\?v=[^"]*"[^>]*>[\s\S]*?<\/a>/gi;
   cleanHtml = cleanHtml.replace(youtubeLinkRegex, '');
 
-  cleanHtml = embedYouTubeLinks(cleanHtml);
+  // Για συγκεκριμένα προϊόντα το βίντεο αφαιρείται εντελώς από το σώμα,
+  // για τα υπόλοιπα μετατρέπεται σε ενσωματωμένο player
+  if (HIDE_BODY_VIDEO_IDS.includes(Number(postId))) {
+    cleanHtml = cleanHtml.replace(YT_REGEX, '');
+  } else {
+    cleanHtml = embedYouTubeLinks(cleanHtml);
+  }
 
   cleanHtml = cleanHtml.replace(/<br\s*\/?>/gi, '');
   cleanHtml = cleanHtml.replace(/<p>\s*<\/p>/gi, '');
