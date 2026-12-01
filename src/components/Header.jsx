@@ -226,11 +226,14 @@ export default function Header({ post, postId }) {
         {/* ОРАНЖЕВЫЙ БАННЕР */}
         <div className="relative">
           <div className="absolute inset-0" style={{ backgroundColor: simpleColor }} />
-          
+
           <div className="relative mx-auto flex max-w-[1400px] flex-col items-start px-4 py-10 sm:px-6 sm:py-14">
             <div className="flex flex-col items-start gap-1">
               {/* Используем logoUrl2 (так как в твоем оригинале logo лежит в header.logo) */}
-              {logoUrl2 && <img src={logoUrl2} alt={title} className="h-10 w-auto object-contain object-left sm:h-16" />}
+              {logoUrl2 && <img src={logoUrl2} alt={title}
+                className={`w-full ${ (isSimple !==26455 || isSimple !==26955) ? 'h-32 w-auto object-contain object-left sm:h-28' : 'h-10 w-auto object-contain object-left sm:h-16'}`}
+
+              />}
               <div className="flex flex-col items-start">
                  <p className="font-['Commissioner',sans-serif] mt-1 text-left text-base tracking-wide text-white sm:text-lg">
                   {tagline}
