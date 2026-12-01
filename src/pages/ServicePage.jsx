@@ -116,6 +116,8 @@ export default function ServicePage({ id } = {}) {
     setExtractedImages(images);
   };
 
+
+
   const hasRightSideContent = embedVideoUrl || pdfUrl || (extractedImages && extractedImages.length > 0);
 
   return (
@@ -124,7 +126,7 @@ export default function ServicePage({ id } = {}) {
         <div className="flex flex-col md:flex-row gap-6 md:gap-12">
 
           {/* ЛЕВАЯ КОЛОНКА: текст, списки, встроенное видео из body */}
-          <div className={`w-full ${hasRightSideContent ? 'md:w-3/5 lg:w-3/5 md:pr-4' : 'md:w-full'}`}>
+          <div className={`w-full ${ (hasRightSideContent && id != 26455) ? 'md:w-3/5 lg:w-3/5 md:pr-4' : 'md:w-full'}`}>
             <ContentSection
               blocks={blocks}
               bodyHtml={bodyHtml}
@@ -134,7 +136,7 @@ export default function ServicePage({ id } = {}) {
           </div>
 
           {/* ПРАВАЯ КОЛОНКА: видео (только если его нет в body), PDF, картинки */}
-          {hasRightSideContent && (
+          {hasRightSideContent && id != 26455 && (
             <div className="w-full md:w-2/5 lg:w-2/5">
               <RightSidebar
                 videoUrl={embedVideoUrl}
