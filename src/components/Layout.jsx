@@ -57,7 +57,7 @@ export default function Layout({ children, title, description }) {
         {children}
       </main>
 
-      <Footer />
+      <Footer postId={headerData?.id || DEFAULT_HEADER_ID} />
     </div>
   );
 }

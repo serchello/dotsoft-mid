@@ -1,6 +1,12 @@
 import { useState } from 'react';
 
-export default function Footer({ contact = {} }) {
+// Προϊόντα της οικογένειας easy® (easyParking κ.λπ.) — στο footer τους
+// εμφανίζονται οι σύνδεσμοι προς easy.com και easyHistory
+const EASY_BRAND_IDS = [26955, 26455];
+
+export default function Footer({ contact = {}, postId }) {
+  const isEasyBrand = EASY_BRAND_IDS.includes(Number(postId));
+
   const [form, setForm] = useState({ name: '', company: '', email: '' });
   const [status, setStatus] = useState('idle');
 
@@ -30,7 +36,6 @@ export default function Footer({ contact = {} }) {
             </a>
 
             <div className="mt-10 grid grid-cols-1 gap-10 sm:mt-12 md:grid-cols-2 md:gap-16">
-              
 
               <div>
                 <h3 className="text-md font-semibold tracking-wide text-white/70">Επικοινωνία</h3>
@@ -82,8 +87,54 @@ export default function Footer({ contact = {} }) {
             </div>
           </div>
 
-          <div className="hidden md:block md:w-[30%] md:min-h-[370px] md:bg-cover md:bg-center md:bg-no-repeat"
-            style={{ backgroundImage: `url('/images/Background.png')` }} />
+          <div className={`${isEasyBrand ? 'block' : 'hidden md:block'} w-full bg-cover bg-center bg-no-repeat md:w-[30%] md:min-h-[370px]`}
+            style={{ backgroundImage: `url('/images/Background.png')` }} >
+
+
+
+            <div className="flex h-full flex-col items-center justify-center px-14 sm:px-20 py-12">
+
+              {/* Μόνο για τα προϊόντα easy® — ανοίγουν σε νέα καρτέλα */}
+              {isEasyBrand && (
+                <div className="mt-6 w-full max-w-[320px] rounded-xl border border-white/15 bg-white/5 px-5 py-4 backdrop-blur-sm">
+                  <a
+                    href="https://easy.com"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center justify-between gap-3 text-sm !text-white/85 transition-colors hover:!text-[#7ac142]"
+                  >
+                    <span className="!text-inherit">
+                      Part of the{' '}
+                      <strong className="font-semibold !text-white group-hover:!text-[#7ac142]">easy®</strong>{' '}
+                      family of brands
+                    </span>
+                    <IconExternal />
+                  </a>
+
+                  <div className="my-3 h-px bg-white/10" aria-hidden="true" />
+
+                  <a
+                    href="https://easyhistory.info"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="group flex items-center justify-between gap-3 text-sm !text-white/85 transition-colors hover:!text-[#7ac142]"
+                  >
+                    <span className="!text-inherit">
+                      Please visit{' '}
+                      <strong className="font-semibold !text-white group-hover:!text-[#7ac142]">easyHistory</strong>{' '}
+                      for more information.
+                    </span>
+                    <IconExternal />
+                  </a>
+                </div>
+              )}
+
+            </div>
+
+
+
+
+          </div>
         </div>
       </div>
 
@@ -179,4 +230,17 @@ function IconId() {
       <path strokeLinecap="round" strokeWidth={1.8} d="M7 9h4M7 12h6M7 15h3" />
     </svg>
   );
+}
+
+function IconExternal() {
+  return (
+    <svg
+      aria-hidden="true"
+      className="h-4 w-4 shrink-0 !stroke-white opacity-70 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:!stroke-[#7ac142] group-hover:opacity-100"
+      fill="none"
+      viewBox="0 0 24 24"
+    >
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 01-1 1H5a1 1 0 01-1-1V7a1 1 0 011-1h5" />
+    </svg>
+  )
 }
